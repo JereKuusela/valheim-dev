@@ -113,10 +113,13 @@ public class AdminCheck
 {
   static void Postfix()
   {
-    if (Game.instance.m_firstSpawn)
+    if (Game.instance.m_firstSpawn && ZNet.instance.IsServer())
       Admin.AutomaticCheck();
     else
+    {
       DevcommandsCommand.EnableAutoFeatures();
+      DevcommandsCommand.RunPendingAutoExec();
+    }
   }
 }
 

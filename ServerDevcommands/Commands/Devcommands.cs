@@ -87,8 +87,16 @@ public class DevcommandsCommand
     Chat.instance.updateCommandList();
     DisableAutoFeatures();
     EnableAutoFeatures();
-    if (value && Settings.AutoExecDevOn != "") Console.instance.TryRunCommand(Settings.AutoExecDevOn);
+    PendingAutoExec = value && Settings.AutoExecDevOn != "";
+    RunPendingAutoExec();
     if (!value && Settings.AutoExecDevOff != "") Console.instance.TryRunCommand(Settings.AutoExecDevOff);
+  }
+  private static bool PendingAutoExec = false;
+  public static void RunPendingAutoExec()
+  {
+    if (!PendingAutoExec || !Player.m_localPlayer) return;
+    PendingAutoExec = false;
+    Console.instance.TryRunCommand(Settings.AutoExecDevOn);
   }
 
   public DevcommandsCommand()
