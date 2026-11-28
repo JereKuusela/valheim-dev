@@ -39,7 +39,7 @@ public static class AutoComplete
       }
       return ParameterInfo.InvalidNamed(namedArg);
     }
-    if (OptionsFetchers.ContainsKey(command)) return OptionsFetchers[command](index, subIndex, args) ?? ParameterInfo.None;
+    if (OptionsFetchers.ContainsKey(command)) return AddEquals(command, OptionsFetchers[command](index, subIndex, args)) ?? ParameterInfo.None;
     if (Terminal.commands.TryGetValue(command, out var cmd) && cmd.m_tabOptionsFetcher != null)
     {
       if (index == 0) return cmd.m_tabOptionsFetcher() ?? ParameterInfo.Missing;
@@ -49,8 +49,28 @@ public static class AutoComplete
     }
     return ParameterInfo.Missing;
   }
+  private static readonly Dictionary<string, bool> Flags = [];
+  private static List<string>? AddEquals(string command, List<string>? options)
+  {
+    if (options == null || !Settings.AutoCompleteEquals || !OptionsNamedFetchers.TryGetValue(command, out var namedOptions)) return options;
+    if (options.Count(option => option != null && namedOptions.ContainsKey(option.ToLower())) * 2 <= options.Count) return options;
+    List<string> result = [];
+    foreach (var option in options)
+    {
+      result.Add(option);
+      if (option == null) continue;
+      var name = option.ToLower();
+      if (!namedOptions.TryGetValue(name, out var namedFetcher)) continue;
+      var key = $"{command} {name}";
+      if (!Flags.TryGetValue(key, out var flag))
+        Flags[key] = flag = ParameterInfo.IsFlag(namedFetcher(0));
+      if (!flag) result.Add(option + "=");
+    }
+    return result;
+  }
   public static void Register(string command, OptionsArgsFetcher fetcher, NamedOptionsFetchers namedFetchers)
   {
+    Flags.Clear();
     OptionsFetchers[command.ToLower()] = fetcher;
     OptionsNamedFetchers[command.ToLower()] = namedFetchers.ToDictionary(kvp => kvp.Key.ToLower(), static kvp => kvp.Value);
   }
@@ -230,12 +250,15 @@ public class GetTabOptionsWithImprovedAutoComplete
 [HarmonyPatch(typeof(Terminal), nameof(Terminal.tabCycle))]
 public class TabCycleWithImprovedAutoComplete
 {
-  static void Prefix(Terminal __instance, ref List<string> options, ref string word, bool usePrefix)
+  static void Prefix(Terminal __instance, ref List<string> options, ref string word, bool usePrefix, out string? __state)
   {
+    __state = null;
     // Null checks are important as there is no control over other mods.
     if (options == null) return;
     // Help options removed as no point to cycle through them.
     options = [.. options.Where(option => option != null && !option.Contains("?"))];
+    if (options.Count == 0 && __instance.m_tabCaretPosition != -1)
+      options = __instance.m_tabOptions;
 
     if (usePrefix)
     {
@@ -253,6 +276,17 @@ public class TabCycleWithImprovedAutoComplete
     // Space at ends means that nothing to replace, as the options are for the next parameter.
     if (word.EndsWith(" "))
       word = "";
+    if (Settings.AutoCompleteEquals && __instance.m_tabCaretPosition == -1)
+    {
+      var current = word;
+      __state = options.FirstOrDefault(option => option.Equals(current, StringComparison.OrdinalIgnoreCase));
+    }
+  }
+  static void Postfix(Terminal __instance, string? __state)
+  {
+    if (__state == null || __instance.m_tabOptions.Count == 0 || __instance.m_tabOptions.Contains(__state)) return;
+    __instance.m_tabOptions.Insert(0, __state);
+    __instance.m_tabIndex += 1;
   }
 }
 

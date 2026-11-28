@@ -101,6 +101,8 @@ public static class Settings
   public static string Wrapping => configWrapping.Value;
   public static ConfigEntry<bool> configImprovedAutoComplete;
   public static bool ImprovedAutoComplete => configImprovedAutoComplete.Value;
+  public static ConfigEntry<bool> configAutoCompleteEquals;
+  public static bool AutoCompleteEquals => configAutoCompleteEquals.Value;
   public static ConfigEntry<bool> configMultiCommand;
   public static bool MultiCommand => configMultiCommand.Value;
   public static ConfigEntry<bool> configGhostInvisibility;
@@ -243,6 +245,7 @@ public static class Settings
     configCommandDescriptions = config.Bind(section, "Command descriptions", true, "Shows command descriptions as autocomplete.");
     configAliasing = config.Bind(section, "Alias system", true, "Enables the command aliasing system (allows creating new commands).");
     configImprovedAutoComplete = config.Bind(section, "Improved autocomplete", true, "Enables parameter info or options for every parameter.");
+    configAutoCompleteEquals = config.Bind(section, "Autocomplete equals", true, "Shows named parameters also with = in the autocomplete.");
     configMultiCommand = config.Bind(section, "Multiple commands per line", true, "Enables multiple commands when separated with ;.");
     configImprovedChat = config.Bind(section, "Improved chat", true, "Enables alias and multicommands system for chat.");
     configDisableCheatTracking = config.Bind(section, "Disable cheat tracking", true, "Prevents commands from marking the character as having used cheats.");
@@ -314,6 +317,7 @@ public static class Settings
     "substitution",
     "wrapping",
     "improved_autocomplete",
+    "autocomplete_equals",
     "disable_events",
     "disable_warnings",
     "multiple_commands",
@@ -474,6 +478,7 @@ public static class Settings
     if (key == "no_drops") Toggle(context, configNoDrops, "Creature drops", value, true);
     if (key == "aliasing") Toggle(context, configAliasing, "Command aliasing", value);
     if (key == "improved_autocomplete") Toggle(context, configImprovedAutoComplete, "Improved autocomplete", value);
+    if (key == "autocomplete_equals") Toggle(context, configAutoCompleteEquals, "Autocomplete equals", value);
     if (key == "disable_unlock_messages") Toggle(context, configDisableUnlockMessages, "Unlock messages", value, true);
     if (key == "disable_events") Toggle(context, configDisableEvents, "Random events", value, true);
     if (key == "multiple_commands") Toggle(context, configMultiCommand, "Multiple commands per line", value);
