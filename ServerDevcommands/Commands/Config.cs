@@ -5,9 +5,10 @@ public class ConfigCommand
 {
   private void RegisterAutoComplete(string command)
   {
-    AutoComplete.Register(command, index =>
+    AutoComplete.Register(command, (index, subIndex, args) =>
     {
       if (index == 0) return Settings.Options;
+      if (index == 1 && args.Length > 0 && args[0] == "disable_debug_mode_keys") return Settings.DebugModeKeys;
       return ParameterInfo.Create("Value");
     });
   }
