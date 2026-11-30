@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Service;
 
 namespace ServerDevcommands;
 
@@ -7,16 +9,21 @@ public class PermissionData
 {
   // Might not be strictly needed but good that there is something to separate peer entries from group entries.
   private const string AnyCharacter = "*";
+  private const string SteamPrefix = "Steam_";
   private readonly List<PermissionEntry> _entries;
   private readonly Dictionary<string, PermissionEntry> _entriesByKey;
   private readonly Dictionary<string, HashSet<string>> _groupsCache;
   private readonly Dictionary<string, bool?> _adminOverrideCache;
 
+  public static string ShortId(string hostname) => hostname.StartsWith(SteamPrefix, StringComparison.Ordinal) ? hostname.Substring(SteamPrefix.Length) : hostname;
+
+  public static string FullId(string hostname) => hostname.Contains("_") ? hostname : SteamPrefix + hostname;
+
   public static string PeerKey(string hostname, string characterId)
   {
     if (string.IsNullOrWhiteSpace(hostname) || string.IsNullOrWhiteSpace(characterId))
       return "";
-    return $"{hostname}_{characterId}";
+    return $"{ShortId(hostname)}_{characterId}";
   }
 
   public static string PeerWildcardKey(string hostname)
@@ -36,12 +43,15 @@ public class PermissionData
   {
     _entries = entries ?? [];
     _entriesByKey = ToDictionary(_entries);
+    HasAdminRules = _entries.Any(entry => entry.admin != "");
     _groupsCache = [];
     _adminOverrideCache = [];
     RebuildGroupCache();
   }
 
   public List<PermissionEntry> Entries => _entries;
+
+  public bool HasAdminRules { get; }
 
   public int Count => _entriesByKey.Count;
 
@@ -232,7 +242,7 @@ public class PermissionData
     if (!string.IsNullOrWhiteSpace(tracked.admin))
     {
       tracked.admin = "";
-      _adminOverrideCache[EntryKey(tracked)] = null;
+      _adminOverrideCache.Remove(EntryKey(tracked));
       changed = true;
     }
     return changed;
@@ -342,7 +352,8 @@ public class PermissionData
     var entry = GetOrCreate(key);
     var updated = false;
     updated |= UpdateString(entry, e => e.name, (e, value) => e.name = value, playerName);
-    updated |= UpdateString(entry, e => e.id, (e, value) => e.id = value, hostname);
+    if (entry.id == "")
+      updated |= UpdateString(entry, e => e.id, (e, value) => e.id = value, hostname);
     updated |= UpdateString(entry, e => e.character, (e, value) => e.character = value, characterId);
     return updated;
   }
@@ -502,15 +513,29 @@ public class PermissionData
   private static Dictionary<string, PermissionEntry> ToDictionary(List<PermissionEntry> entries)
   {
     Dictionary<string, PermissionEntry> result = [];
-    foreach (var entry in entries)
+    foreach (var entry in entries.ToList())
     {
       var key = EntryKey(entry);
       if (string.IsNullOrWhiteSpace(key))
         continue;
+      if (result.TryGetValue(key, out var previous))
+      {
+        if (!HasRules(entry))
+        {
+          entries.Remove(entry);
+          continue;
+        }
+        if (HasRules(previous))
+          Log.Warning($"{PermissionLoader.FileName}: \"{entry.name}\" has multiple entries, only the last one is used.");
+        else
+          entries.Remove(previous);
+      }
       result[key] = entry;
     }
     return result;
   }
+
+  private static bool HasRules(PermissionEntry entry) => entry.admin != "" || !IsNullOrEmpty(entry.groups) || !IsNullOrEmpty(entry.features) || !IsNullOrEmpty(entry.commands);
 
   private static bool IsNullOrEmpty(List<string>? value) => value == null || value.Count == 0;
   private static bool IsNullOrEmpty(Dictionary<string, List<string>>? value) => value == null || value.Count == 0;
@@ -547,6 +572,7 @@ public class PermissionData
     if (a.id != b.id) return false;
     if (a.name != b.name) return false;
     if (a.character != b.character) return false;
+    if (a.admin != b.admin) return false;
     if (!EqualStringList(a.groups, b.groups)) return false;
     if (!EqualFeatures(a.features, b.features)) return false;
     if (!EqualStringList(a.commands, b.commands)) return false;
