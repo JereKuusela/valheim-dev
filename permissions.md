@@ -149,6 +149,6 @@ For example to allow all features for non-admins.
 
 ### Command parameters
 
-Commands can also include parameter values. For example `find Boar: yes` would only allow searching for boars, without giving access to the full command.
+Commands can also include parameter values. For example `find Boar: yes` would only allow searching for boars, without giving access to the full command. Add `find: no` to also limit admins.
 
 This doesn't work for all commands, as their parameters can have flexible position.

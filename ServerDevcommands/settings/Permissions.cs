@@ -131,17 +131,23 @@ public class PermissionManager(bool isAdmin)
 
     if (entry.commands != null)
     {
+      List<string> allowed = [];
+      List<string> banned = [];
       foreach (var rawCommand in entry.commands)
       {
         ParseFeature(rawCommand, out var commandName, out var permission);
         if (commandName == "")
           continue;
         var cmd = NormalizeCommand(commandName);
+        _allowedCommands.RemoveAll(check => IsCovered(check, cmd));
+        _bannedCommands.RemoveAll(check => IsCovered(check, cmd));
         if (permission == FeaturePermission.No)
-          _bannedCommands.Add(cmd);
+          banned.Add(cmd);
         else
-          _allowedCommands.Add(cmd);
+          allowed.Add(cmd);
       }
+      _allowedCommands.AddRange(allowed);
+      _bannedCommands.AddRange(banned);
     }
   }
 
@@ -186,8 +192,11 @@ public class PermissionManager(bool isAdmin)
   private static string NormalizeCommand(string commandName) => commandName?.Trim().ToLowerInvariant() ?? "";
 
 
-  private static bool StartsWithAny(List<string> commands, string cmd)
-    => commands.Any(check => cmd.StartsWith(check, StringComparison.Ordinal));
+  private static bool IsCovered(string check, string cmd)
+    => check == cmd || check.StartsWith(cmd + " ", StringComparison.Ordinal);
+
+  private static int LongestMatch(List<string> commands, string cmd)
+    => commands.Where(check => cmd.StartsWith(check, StringComparison.Ordinal)).Select(check => check.Length).DefaultIfEmpty().Max();
 
   public bool IsCommandAllowed(Terminal.ConsoleCommand cmd, string commandName, bool remote)
   {
@@ -195,7 +204,9 @@ public class PermissionManager(bool isAdmin)
     if (normalized == "")
       return false;
 
-    if (StartsWithAny(_bannedCommands, normalized))
+    var allowed = LongestMatch(_allowedCommands, normalized);
+    var banned = LongestMatch(_bannedCommands, normalized);
+    if (banned > 0 && banned >= allowed)
       return false;
 
     if (remote && !IsAdmin)
@@ -205,7 +216,7 @@ public class PermissionManager(bool isAdmin)
     if (!remote && cmd.IsValid(Console.instance))
       return true;
 
-    if (StartsWithAny(_allowedCommands, normalized))
+    if (allowed > 0)
       return true;
 
     return CanCheat;
