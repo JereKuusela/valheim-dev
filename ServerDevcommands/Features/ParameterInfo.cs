@@ -92,6 +92,8 @@ public partial class ParameterInfo
   }
   private static readonly TimedCache objectIds = new(() => ZNetScene.instance ? ZNetScene.instance.GetPrefabNames() : null);
   public static List<string> ObjectIds => objectIds.Get();
+  private static readonly TimedCache killRemoveExclusions = new(() => [.. ObjectIds, .. Enum.GetNames(typeof(Heightmap.Biome)), .. Components]);
+  public static List<string> KillRemoveExclusions => killRemoveExclusions.Get();
   private static readonly TimedCache roomIds = new(() => DungeonDB.instance ? DungeonDB.instance.m_rooms.Select(room => room.m_prefab.name).ToList() : null);
   public static List<string> RoomIds => roomIds.Get();
   public static List<string> LocationIds
