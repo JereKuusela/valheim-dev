@@ -96,7 +96,7 @@ public class TryRunCommand
     if (TerminalUtils.TryResolveInputPlaceholders(__instance, text))
       return false;
 
-    var commands = MultiCommands.Split(text).Select(Aliasing.Plain).SelectMany(MultiCommands.Split).ToArray();
+    var commands = SplitCommands(text);
     if (commands.Length > 1)
     {
       MultiCommands.Handle(__instance, commands);
@@ -106,6 +106,13 @@ public class TryRunCommand
     text = CheckLogic(text);
     RunCommand(__instance, text);
     return false;
+  }
+  static string[] SplitCommands(string text) => MultiCommands.Split(text).Select(Aliasing.Plain).SelectMany(MultiCommands.Split).ToArray();
+  public static IEnumerable<string> Expand(string text)
+  {
+    if (TerminalUtils.SkipProcessing(text)) return [text];
+    var commands = SplitCommands(text);
+    return commands.Length > 1 ? commands.SelectMany(Expand) : [CheckLogic(commands[0])];
   }
   static void RemoveWhitespacedFromHistory(Terminal terminal)
   {
