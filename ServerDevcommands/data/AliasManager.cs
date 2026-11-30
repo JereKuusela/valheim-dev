@@ -38,9 +38,11 @@ public class AliasManager
   public static void ToFile()
   {
     ToBeSaved = false;
+    var path = Path.Combine(GetFolderPath(), DefaultFile);
+    if (!Yaml.CanSave<Dictionary<string, string>>(path)) return;
     var data = Aliases.Where(kvp => kvp.Value.IsDefault).ToDictionary(kvp => kvp.Key, kvp => kvp.Value.Value);
     var yaml = Yaml.Serializer().Serialize(data);
-    File.WriteAllText(Path.Combine(GetFolderPath(), DefaultFile), yaml);
+    File.WriteAllText(path, yaml);
   }
   public static void FromFiles()
   {

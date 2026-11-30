@@ -316,9 +316,11 @@ public class BindManager
   public static void ToFile()
   {
     ToBeSaved = false;
+    var path = Path.Combine(GetFolderPath(), DefaultFile);
+    if (!Yaml.CanSave<List<BindData>>(path)) return;
     List<BindData> data = [.. Binds.Where(b => !b.Temporary && b.IsDefault).Select(ToData), .. WheelBinds.Where(b => !b.Temporary && b.IsDefault).Select(ToData)];
     var yaml = Yaml.Serializer().Serialize(data);
-    File.WriteAllText(Path.Combine(GetFolderPath(), DefaultFile), yaml);
+    File.WriteAllText(path, yaml);
   }
   public static void FromFiles()
   {

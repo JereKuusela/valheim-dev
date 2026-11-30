@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using Service;
-using YamlDotNet.Core;
 
 namespace ServerDevcommands;
 
@@ -56,8 +55,7 @@ public static class PermissionYaml
     catch (Exception ex)
     {
       valid = false;
-      var line = ex is YamlException yaml ? $"Line {yaml.Start.Line}: " : "";
-      Log.Error($"{PermissionLoader.FileName}: {line}{ex.Message}");
+      Log.Error($"{PermissionLoader.FileName}: {Yaml.ErrorMessage(ex)}");
       return null;
     }
   }
