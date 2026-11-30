@@ -1,8 +1,10 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using Service;
+using YamlDotNet.Core;
 
 namespace ServerDevcommands;
 
@@ -40,19 +42,42 @@ public static class PermissionYaml
     return Yaml.Serializer().Serialize(mapped);
   }
 
-  public static List<PermissionEntry> DeserializeEntries(string value)
+  public static List<PermissionEntry>? DeserializeEntries(string value, out bool valid)
   {
+    valid = true;
     try
     {
       var rows = Yaml.Deserializer().Deserialize<List<Dictionary<string, object>>>(value);
       if (rows == null) return [];
+      foreach (var row in rows)
+        valid &= IsValid(row);
       return rows.Select(ParseEntry).ToList();
     }
     catch (Exception ex)
     {
-      Log.Error($"permissions: {ex.Message}");
-      return [];
+      valid = false;
+      var line = ex is YamlException yaml ? $"Line {yaml.Start.Line}: " : "";
+      Log.Error($"{PermissionLoader.FileName}: {line}{ex.Message}");
+      return null;
     }
+  }
+
+  private static bool IsValid(Dictionary<string, object> raw)
+  {
+    var valid = true;
+    foreach (var kvp in raw)
+    {
+      var key = kvp.Key.Trim().ToLowerInvariant();
+      if (key != "commands" && ReservedKeys.Contains(key))
+        continue;
+      if (kvp.Value is null or "" or IDictionary)
+        continue;
+
+      string[] names = [ReadScalar(raw, "name"), ReadScalar(raw, "character"), ReadScalar(raw, "id")];
+      Log.Warning($"{PermissionLoader.FileName}: \"{kvp.Key}\" of \"{names.FirstOrDefault(name => name != "")}\" is not valid, use \"name: yes\" without a dash. The file is not saved until this is fixed.");
+      valid = false;
+    }
+    return valid;
   }
 
   private static Dictionary<string, object> SerializeEntry(PermissionEntry entry)

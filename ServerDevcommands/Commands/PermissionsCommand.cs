@@ -86,6 +86,8 @@ public class PermissionsCommand
     Helper.AddMessage(args.Context, changed
       ? $"Permissions updated for {DisplayName} ({key})."
       : $"No permission changes for {DisplayName} ({key}).");
+    if (changed && !PermissionLoader.CanSave)
+      Helper.AddMessage(args.Context, $"Not saved: {PermissionLoader.FileName} has a mistake, see the server log.");
   }
 
   private static void Handle(Terminal.ConsoleEventArgs args)
