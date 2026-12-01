@@ -57,6 +57,8 @@ public class PermissionData
 
   public bool TryGetValue(string key, out PermissionEntry entry) => _entriesByKey.TryGetValue(key, out entry!);
 
+  public PermissionEntry? FindGroup(string name) => TryGetValue(name, out var entry) && string.IsNullOrWhiteSpace(entry.id) ? entry : null;
+
   public PermissionEntry GetOrCreate(string key)
   {
     if (_entriesByKey.TryGetValue(key, out var entry))
@@ -73,7 +75,7 @@ public class PermissionData
 
   public bool AddGroup(PermissionEntry entry, string group)
   {
-    if (!TryGetTrackedEntry(entry, out var key, out var tracked))
+    if (!TryGetTrackedEntry(entry, out _, out var tracked))
       return false;
 
     group = group?.Trim() ?? "";
@@ -85,14 +87,14 @@ public class PermissionData
       return false;
 
     tracked.groups.Add(group);
-    RefreshGroupCache(key);
-    _adminOverrideCache.Remove(key);
+    RebuildGroupCache();
+    _adminOverrideCache.Clear();
     return true;
   }
 
   public bool RemoveGroup(PermissionEntry entry, string group)
   {
-    if (!TryGetTrackedEntry(entry, out var key, out var tracked))
+    if (!TryGetTrackedEntry(entry, out _, out var tracked))
       return false;
 
     group = group?.Trim() ?? "";
@@ -110,8 +112,8 @@ public class PermissionData
     var changed = oldCount != (tracked.groups?.Count ?? 0);
     if (changed)
     {
-      RefreshGroupCache(key);
-      _adminOverrideCache.Remove(key);
+      RebuildGroupCache();
+      _adminOverrideCache.Clear();
     }
 
     return changed;
@@ -119,15 +121,15 @@ public class PermissionData
 
   public bool ClearGroups(PermissionEntry entry)
   {
-    if (!TryGetTrackedEntry(entry, out var key, out var tracked))
+    if (!TryGetTrackedEntry(entry, out _, out var tracked))
       return false;
 
     if (tracked.groups == null || tracked.groups.Count == 0)
       return false;
 
     tracked.groups = null;
-    RefreshGroupCache(key);
-    _adminOverrideCache.Remove(key);
+    RebuildGroupCache();
+    _adminOverrideCache.Clear();
     return true;
   }
 
@@ -242,7 +244,7 @@ public class PermissionData
     if (!string.IsNullOrWhiteSpace(tracked.admin))
     {
       tracked.admin = "";
-      _adminOverrideCache.Remove(EntryKey(tracked));
+      _adminOverrideCache.Clear();
       changed = true;
     }
     return changed;

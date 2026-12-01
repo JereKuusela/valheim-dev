@@ -80,6 +80,11 @@ public class PermissionLoader
     zNet.SendAdminList();
   }
 
+  public static void SendGroupPermissions(string group)
+  {
+    SendChangedPermissions([group], true);
+    ZNet.instance.SendAdminList();
+  }
 
   public static void CreateFile()
   {

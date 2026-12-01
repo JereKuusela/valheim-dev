@@ -41,6 +41,11 @@ public class PermissionsCommand
     return string.Join(" ", args.Args.Skip(startIndex)).Trim();
   }
 
+  private static List<PermissionEntry> FindCharacters(string target) => PermissionLoader.Data.Entries
+    .Where(entry => entry.character == target || entry.name.Equals(target, StringComparison.OrdinalIgnoreCase))
+    .Where(entry => !string.IsNullOrWhiteSpace(entry.id) && !string.IsNullOrWhiteSpace(entry.character))
+    .ToList();
+
   private static (string Hostname, string CharacterId, string DisplayName) ResolvePlayerTarget(string target)
   {
     var players = FindTargetPlayers(target);
@@ -55,19 +60,38 @@ public class PermissionsCommand
       return (player.HostId, characterId, player.Name);
     }
 
-    var matches = PermissionLoader.Data.Entries
-      .Where(entry => entry.character == target || entry.name.Equals(target, StringComparison.OrdinalIgnoreCase))
-      .Where(entry => !string.IsNullOrWhiteSpace(entry.id) && !string.IsNullOrWhiteSpace(entry.character))
-      .ToList();
+    var matches = FindCharacters(target);
 
     if (matches.Count == 0)
-      throw new InvalidOperationException($"Unable to find player by id/name '{target}'.");
+      throw new InvalidOperationException($"Unable to find player or group by id/name '{target}'.");
     if (matches.Count > 1)
       throw new InvalidOperationException($"Target '{target}' is ambiguous. Use a unique character id.");
 
     var match = matches[0];
     var displayName = string.IsNullOrWhiteSpace(match.name) ? match.character : match.name;
     return (match.id, match.character, displayName);
+  }
+
+  private static void HandleEdit(Terminal.ConsoleEventArgs args, string target, Func<PermissionEntry, bool> update)
+  {
+    var group = PermissionLoader.Data.FindGroup(target);
+    if (group == null)
+      HandlePlayerEdit(args, target, update);
+    else if (FindTargetPlayers(target).Count > 0 || FindCharacters(target).Count > 0)
+      throw new InvalidOperationException($"Target '{target}' is both a player and a group.");
+    else
+      HandleGroupEdit(args, group, update);
+  }
+
+  private static void HandleGroupEdit(Terminal.ConsoleEventArgs args, PermissionEntry group, Func<PermissionEntry, bool> update)
+  {
+    var changed = update(group);
+    if (changed)
+    {
+      PermissionLoader.Save();
+      PermissionLoader.SendGroupPermissions(group.name);
+    }
+    PrintResult(args, changed, $"group {group.name}");
   }
 
   private static void HandlePlayerEdit(Terminal.ConsoleEventArgs args, string target, Func<PermissionEntry, bool> update)
@@ -83,9 +107,14 @@ public class PermissionsCommand
       PermissionLoader.SendPeerPermissions(Hostname, CharacterId);
     }
 
+    PrintResult(args, changed, $"{DisplayName} ({key})");
+  }
+
+  private static void PrintResult(Terminal.ConsoleEventArgs args, bool changed, string target)
+  {
     Helper.AddMessage(args.Context, changed
-      ? $"Permissions updated for {DisplayName} ({key})."
-      : $"No permission changes for {DisplayName} ({key}).");
+      ? $"Permissions updated for {target}."
+      : $"No permission changes for {target}.");
     if (changed && !PermissionLoader.CanSave)
       Helper.AddMessage(args.Context, $"Not saved: {PermissionLoader.FileName} has a mistake, see the server log.");
   }
@@ -111,7 +140,7 @@ public class PermissionsCommand
           var target = JoinArgs(args, 3);
           if (target == "")
             throw new InvalidOperationException("Missing target character id or name.");
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.AddGroup(entry, group));
+          HandleEdit(args, target, entry => PermissionLoader.Data.AddGroup(entry, group));
           return;
         }
       case "remove_group":
@@ -121,7 +150,7 @@ public class PermissionsCommand
           var target = JoinArgs(args, 3);
           if (target == "")
             throw new InvalidOperationException("Missing target character id or name.");
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.RemoveGroup(entry, group));
+          HandleEdit(args, target, entry => PermissionLoader.Data.RemoveGroup(entry, group));
           return;
         }
       case "clear_groups":
@@ -130,63 +159,63 @@ public class PermissionsCommand
           var target = JoinArgs(args, 2);
           if (target == "")
             throw new InvalidOperationException("Missing target character id or name.");
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.ClearGroups(entry));
+          HandleEdit(args, target, entry => PermissionLoader.Data.ClearGroups(entry));
           return;
         }
       case "add_command":
         {
           Helper.ArgsCheck(args, 4, "Usage: permissions add_command <command> <character id or name>");
           var target = JoinArgs(args, 3);
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.SetCommandPermission(entry, args[2], PermissionManager.FeaturePermission.Yes));
+          HandleEdit(args, target, entry => PermissionLoader.Data.SetCommandPermission(entry, args[2], PermissionManager.FeaturePermission.Yes));
           return;
         }
       case "ban_command":
         {
           Helper.ArgsCheck(args, 4, "Usage: permissions ban_command <command> <character id or name>");
           var target = JoinArgs(args, 3);
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.SetCommandPermission(entry, args[2], PermissionManager.FeaturePermission.No));
+          HandleEdit(args, target, entry => PermissionLoader.Data.SetCommandPermission(entry, args[2], PermissionManager.FeaturePermission.No));
           return;
         }
       case "clear_command":
         {
           Helper.ArgsCheck(args, 4, "Usage: permissions clear_command <command> <character id or name>");
           var target = JoinArgs(args, 3);
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.ClearCommand(entry, args[2]));
+          HandleEdit(args, target, entry => PermissionLoader.Data.ClearCommand(entry, args[2]));
           return;
         }
       case "add_feature":
         {
           Helper.ArgsCheck(args, 5, "Usage: permissions add_feature <section> <feature> <character id or name>");
           var target = JoinArgs(args, 4);
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.SetFeaturePermission(entry, args[2], args[3], PermissionManager.FeaturePermission.Yes));
+          HandleEdit(args, target, entry => PermissionLoader.Data.SetFeaturePermission(entry, args[2], args[3], PermissionManager.FeaturePermission.Yes));
           return;
         }
       case "ban_feature":
         {
           Helper.ArgsCheck(args, 5, "Usage: permissions ban_feature <section> <feature> <character id or name>");
           var target = JoinArgs(args, 4);
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.SetFeaturePermission(entry, args[2], args[3], PermissionManager.FeaturePermission.No));
+          HandleEdit(args, target, entry => PermissionLoader.Data.SetFeaturePermission(entry, args[2], args[3], PermissionManager.FeaturePermission.No));
           return;
         }
       case "force_feature":
         {
           Helper.ArgsCheck(args, 5, "Usage: permissions force_feature <section> <feature> <character id or name>");
           var target = JoinArgs(args, 4);
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.SetFeaturePermission(entry, args[2], args[3], PermissionManager.FeaturePermission.Force));
+          HandleEdit(args, target, entry => PermissionLoader.Data.SetFeaturePermission(entry, args[2], args[3], PermissionManager.FeaturePermission.Force));
           return;
         }
       case "clear_feature":
         {
           Helper.ArgsCheck(args, 5, "Usage: permissions clear_feature <section> <feature> <character id or name>");
           var target = JoinArgs(args, 4);
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.ClearFeature(entry, args[2], args[3]));
+          HandleEdit(args, target, entry => PermissionLoader.Data.ClearFeature(entry, args[2], args[3]));
           return;
         }
       case "clear_all":
         {
           Helper.ArgsCheck(args, 3, "Usage: permissions clear_all <character id or name>");
           var target = JoinArgs(args, 2);
-          HandlePlayerEdit(args, target, entry => PermissionLoader.Data.ClearAll(entry));
+          HandleEdit(args, target, entry => PermissionLoader.Data.ClearAll(entry));
           return;
         }
       default:
