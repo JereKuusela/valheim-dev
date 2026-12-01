@@ -123,7 +123,7 @@ public static class AutoComplete
     else
     {
       // Ignore named parameters for the index.
-      index = TerminalUtils.GetPositionalParameters(args).Count() - 1;
+      index = TerminalUtils.GetPositionalParameters([.. args.Take(args.Length - 1)]).Count();
       if (Settings.Substitution != "")
       {
         var substitutions = TerminalUtils.GetAmountOfSubstitutions(args);
