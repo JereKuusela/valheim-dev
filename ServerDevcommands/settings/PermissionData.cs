@@ -400,8 +400,8 @@ public class PermissionData
   private List<PermissionEntry> BuildResolutionChain(string hostname, string characterId)
   {
     List<PermissionEntry> result = [];
-    HashSet<string> visitedPath = [];
-    HashSet<string> addedEntries = [];
+    HashSet<string> visitedPath = new(StringComparer.OrdinalIgnoreCase);
+    HashSet<string> addedEntries = new(StringComparer.OrdinalIgnoreCase);
     AddEntryWithParents("Everyone", result, visitedPath, addedEntries);
 
     var wildcardKey = PeerWildcardKey(hostname);
@@ -512,7 +512,7 @@ public class PermissionData
 
   private static Dictionary<string, PermissionEntry> ToDictionary(List<PermissionEntry> entries)
   {
-    Dictionary<string, PermissionEntry> result = [];
+    Dictionary<string, PermissionEntry> result = new(StringComparer.OrdinalIgnoreCase);
     foreach (var entry in entries.ToList())
     {
       var key = EntryKey(entry);
