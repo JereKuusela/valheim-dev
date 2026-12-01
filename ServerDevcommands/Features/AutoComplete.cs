@@ -49,28 +49,36 @@ public static class AutoComplete
     }
     return ParameterInfo.Missing;
   }
-  private static readonly Dictionary<string, bool> Flags = [];
+  private static readonly Dictionary<string, List<string>> Forms = [];
   private static List<string>? AddEquals(string command, List<string>? options)
   {
-    if (options == null || !Settings.AutoCompleteEquals || !OptionsNamedFetchers.TryGetValue(command, out var namedOptions)) return options;
-    if (options.Count(option => option != null && namedOptions.ContainsKey(option.ToLower())) * 2 <= options.Count) return options;
+    if (options == null || !OptionsNamedFetchers.TryGetValue(command, out var namedOptions)) return options;
+    if (options.Count(option => option != null && namedOptions.ContainsKey(option.TrimEnd('=').ToLower())) * 2 <= options.Count) return options;
+    var declared = options.Where(option => option != null && option.EndsWith("=")).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    if (!Settings.AutoCompleteEquals) return [.. options.Where(option => !declared.Contains(option))];
     List<string> result = [];
     foreach (var option in options)
     {
-      result.Add(option);
-      if (option == null) continue;
-      var name = option.ToLower();
-      if (!namedOptions.TryGetValue(name, out var namedFetcher)) continue;
-      var key = $"{command} {name}";
-      if (!Flags.TryGetValue(key, out var flag))
-        Flags[key] = flag = ParameterInfo.IsFlag(namedFetcher(0));
-      if (!flag) result.Add(option + "=");
+      if (option == null || declared.Contains(option + "=") || !namedOptions.TryGetValue(option.ToLower(), out var namedFetcher))
+      {
+        result.Add(option!);
+        continue;
+      }
+      var key = $"{command} {option}";
+      if (!Forms.TryGetValue(key, out var forms))
+        Forms[key] = forms = GetForms(option, namedFetcher(0));
+      result.AddRange(forms);
     }
     return result;
   }
+  private static List<string> GetForms(string name, List<string>? hint)
+  {
+    if (ParameterInfo.IsFlag(hint)) return [name];
+    return ParameterInfo.IsOptional(name, hint) ? [name, name + "="] : [name + "="];
+  }
   public static void Register(string command, OptionsArgsFetcher fetcher, NamedOptionsFetchers namedFetchers)
   {
-    Flags.Clear();
+    Forms.Clear();
     OptionsFetchers[command.ToLower()] = fetcher;
     OptionsNamedFetchers[command.ToLower()] = namedFetchers.ToDictionary(kvp => kvp.Key.ToLower(), static kvp => kvp.Value);
   }

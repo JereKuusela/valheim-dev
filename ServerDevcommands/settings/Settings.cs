@@ -246,7 +246,7 @@ public static class Settings
     configCommandDescriptions = config.Bind(section, "Command descriptions", true, "Shows command descriptions as autocomplete.");
     configAliasing = config.Bind(section, "Alias system", true, "Enables the command aliasing system (allows creating new commands).");
     configImprovedAutoComplete = config.Bind(section, "Improved autocomplete", true, "Enables parameter info or options for every parameter.");
-    configAutoCompleteEquals = config.Bind(section, "Autocomplete equals", true, "Shows named parameters also with = in the autocomplete.");
+    configAutoCompleteEquals = config.Bind(section, "Autocomplete equals", true, "Shows named parameters with = in the autocomplete when they take a value.");
     configMultiCommand = config.Bind(section, "Multiple commands per line", true, "Enables multiple commands when separated with ;.");
     configImprovedChat = config.Bind(section, "Improved chat", true, "Enables alias and multicommands system for chat.");
     configDisableCheatTracking = config.Bind(section, "Disable cheat tracking", true, "Prevents commands from marking the character as having used cheats.");

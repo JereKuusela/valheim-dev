@@ -194,7 +194,7 @@ Recommended to keep all features on, unless there are errors or mod conflicts.
 - Auto exec boot (key: `auto_exec_boot`): Executes the given command when starting the game.
 - Auto exec dev off (key: `auto_exec_dev_off`): Executes the given command when disabling devcommands.
 - Auto exec dev on (key: `auto_exec_dev_off`): Executes the given command when enabling devcommands.
-- Autocomplete equals (default: `true`, key: `autocomplete_equals`): Shows named parameters also with = in the autocomplete.
+- Autocomplete equals (default: `true`, key: `autocomplete_equals`): Shows named parameters with = in the autocomplete when they take a value.
 - Command aliases: Saved command aliases.
 - Command descriptions (default: `true`, key: `command_descriptions`): Shows command descriptions as autocomplete.
 - Disable cheat tracking (default: `true`, key: `disable_cheat_tracking`): Prevents commands from marking the character as having used cheats.

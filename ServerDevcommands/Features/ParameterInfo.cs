@@ -223,6 +223,8 @@ public partial class ParameterInfo
   public static List<string> Flag(string name, int subIndex) => subIndex == 0 ? [name] : Flag(name);
   public static List<string> Flag(string name, string description) => Error($"{name} {FlagText} | {description}");
   public static bool IsFlag(List<string>? options) => options != null && options.Count == 1 && options[0].Contains(FlagText);
+  public static bool IsOptional(string name, List<string>? options) => options != null && options.Count == 1
+    && new[] { "Use without =", "no value", "Without coordinates", "Without parameters", $"{name} or {name}=" }.Any(text => options[0].IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0);
   public static List<string> Flag(string name, string description, int subIndex) => subIndex == 0 ? [name] : Flag(name, description);
   public static List<string> XZY(string name, string description, int index)
   {

@@ -22,8 +22,8 @@ public class BroadcastCommand
       if (index == 0) return Types;
       return Modifiers;
     }, new() {
-      { "<b", index => ParameterInfo.Create("Bolds the text.") },
-      { "<i", index => ParameterInfo.Create("Italics the text.") },
+      { "<b", index => ParameterInfo.Flag("<b", "Bolds the text.") },
+      { "<i", index => ParameterInfo.Flag("<i", "Italics the text.") },
       { "<color", index => ParameterInfo.Colors },
       { "<size", index => ParameterInfo.Create("Size in pixels.") }
     });
@@ -47,8 +47,8 @@ public class BroadcastCommand
       if (index == 1) return Types;
       return Modifiers;
     }, new() {
-      { "<b", index => ParameterInfo.Create("Bolds the text.") },
-      { "<i", index => ParameterInfo.Create("Italics the text.") },
+      { "<b", index => ParameterInfo.Flag("<b", "Bolds the text.") },
+      { "<i", index => ParameterInfo.Flag("<i", "Italics the text.") },
       { "<color", index => ParameterInfo.Colors },
       { "<size", index => ParameterInfo.Create("Size in pixels.") }
     });
