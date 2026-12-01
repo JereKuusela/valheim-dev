@@ -122,6 +122,10 @@ public static class AutoComplete
     if (Offsets.TryGetValue(commandName, out var offset) && args.Length - 1 > offset)
     {
       args = [.. args.Skip(offset + 1)];
+      // Aliases are only expanded at the start of the input, so the offset part needs it separately.
+      var joined = string.Join(" ", args);
+      var plain = Aliasing.Plain(joined);
+      if (plain != joined) args = plain.Split(' ');
       commandName = args.First();
     }
     if (args.Length < 2)

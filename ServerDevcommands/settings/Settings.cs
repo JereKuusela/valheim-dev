@@ -45,8 +45,9 @@ public static class Settings
   public static bool DisableEvents => configDisableEvents.Value;
   public static ConfigEntry<bool> configDisableUnlockMessages;
   public static bool DisableUnlockMessages => configDisableUnlockMessages.Value;
-  public static ConfigEntry<bool> configDisableDebugModeKeys;
-  public static bool DisableDebugModeKeys => configDisableDebugModeKeys.Value;
+  public static ConfigEntry<string> configDisableDebugModeKeys;
+  public static HashSet<string> DisabledDebugModeKeys => ParseList(configDisableDebugModeKeys.Value);
+  public static bool IsDebugModeKeyDisabled(string key) => DisabledDebugModeKeys.Contains(key) || DisabledDebugModeKeys.Contains("true");
   public static ConfigEntry<bool> configAutoFly;
   public static bool AutoFly => configAutoFly.Value;
   public static ConfigEntry<string> configAutoTod;
@@ -228,7 +229,7 @@ public static class Settings
     configShowPrivatePlayers = config.Bind(section, "Show private players", false, "The map shows private players.");
     configDisableEvents = config.Bind(section, "Disable random events", false, "Disables random events (server side setting).");
     configDisableUnlockMessages = config.Bind(section, "Disable unlock messages", false, "Disables messages about new pieces and items.");
-    configDisableDebugModeKeys = config.Bind(section, "Disable debug mode keys", false, "Removes debug mode key bindings for killall, removedrops, fly and no cost.");
+    configDisableDebugModeKeys = config.Bind(section, "Disable debug mode keys", "", "Debug mode key bindings separated by , that won't work (killenemies, removedrops, fly, nocost).");
     configDisabledGlobalKeys = config.Bind(section, "Disabled global keys", "", "Global keys separated by , that won't be set (server side setting).");
     configDisabledGlobalKeys.SettingChanged += (s, e) => DisableGlobalKeys.RemoveDisabled();
     configUndoLimit = config.Bind(section, "Max undo steps", "50", "How many undo actions are stored.");
@@ -297,6 +298,7 @@ public static class Settings
     }
   }
 
+  public static List<string> DebugModeKeys = ["killenemies", "removedrops", "fly", "nocost"];
   public static List<string> Options = [
     "access_private_chests",
     "access_warded_areas",
@@ -496,7 +498,7 @@ public static class Settings
     if (key == "ghost_no_spawns") Toggle(context, configGhostNoSpawns, "Spawns with ghost", value, true);
     if (key == "ghost_ignore_sleep") Toggle(context, configGhostIgnoreSleep, "Sleeping checked with ghost", value, true);
     if (key == "disable_global_key") ToggleFlag(context, configDisabledGlobalKeys, "Disabled global keys", value);
-    if (key == "disable_debug_mode_keys") Toggle(context, configDisableDebugModeKeys, "Debug mode key bindings", value, true);
+    if (key == "disable_debug_mode_keys") ToggleFlag(context, configDisableDebugModeKeys, "Disabled debug mode keys", value);
     if (key == "god_always_parry") Toggle(context, configGodModeAlwaysParry, "Always parry with god mode", value);
     if (key == "god_always_dodge") Toggle(context, configGodModeAlwaysDodge, "Always dodge with god mode", value);
     if (key == "disable_start_shout") Toggle(context, configDisableStartShout, "Start shout", value, true);
