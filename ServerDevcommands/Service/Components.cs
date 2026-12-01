@@ -106,6 +106,7 @@ public class ComponentInfo
     .Distinct()];
   private static System.Collections.IEnumerator LoadLocations(Terminal context, string component, Action<string[]> done)
   {
+    var target = RedirectOutput.Target;
     var unread = UnreadLocationPrefabs();
     var progress = "";
     var slice = System.Diagnostics.Stopwatch.StartNew();
@@ -133,7 +134,16 @@ public class ComponentInfo
       loadingLocations = false;
       context.m_chatBuffer.Remove(progress);
     }
-    done(FilterLocations(component));
+    var previous = RedirectOutput.Target;
+    RedirectOutput.Target = target;
+    try
+    {
+      done(FilterLocations(component));
+    }
+    finally
+    {
+      RedirectOutput.Target = previous;
+    }
   }
   public static string[] Get(ZNetView view)
   {
