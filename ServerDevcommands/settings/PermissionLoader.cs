@@ -74,7 +74,7 @@ public class PermissionLoader
     if (key == "")
       return;
     var peer = FindPeer(hostname);
-    if (peer == null)
+    if (peer == null || GetCharacterId(peer) != characterId)
       return;
     SendPermissions(peer.m_rpc, hostname, characterId);
     zNet.SendAdminList();
