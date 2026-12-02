@@ -209,11 +209,11 @@ public class PermissionManager(bool isAdmin)
     if (banned > 0 && banned >= allowed)
       return false;
 
-    if (remote && !IsAdmin)
-      return false;
+    if (remote)
+      return allowed > 0 || IsAdmin;
     // Default valid check to allow non-cheat commands or all commands for admins.
     // Unless explicitly banned.
-    if (!remote && cmd.IsValid(Console.instance))
+    if (cmd.IsValid(Console.instance))
       return true;
 
     if (allowed > 0)

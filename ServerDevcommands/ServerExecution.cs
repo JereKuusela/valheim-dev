@@ -54,10 +54,6 @@ public class ServerExecution
     if (rpc == null)
       return true;
 
-    var commandName = GetCommandName(command);
-    if (!Terminal.commands.TryGetValue(commandName, out var cmd))
-      return false;
-
     var peer = znet.GetPeer(rpc);
     if (peer == null)
       return false;
@@ -68,7 +64,7 @@ public class ServerExecution
       return false;
     var characterId = zdo.GetLong(ZDOVars.s_playerID).ToString();
     var permissions = PermissionLoader.Data.Resolve(hostname, characterId);
-    return permissions.IsCommandAllowed(cmd, command, true);
+    return TryRunCommand.Expand(command).Where(c => c != "").All(c => Terminal.commands.TryGetValue(GetCommandName(c), out var cmd) && permissions.IsCommandAllowed(cmd, c, true));
   }
 
   private static string GetCommandName(string command)

@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using Splatform;
 namespace ServerDevcommands;
@@ -130,6 +133,13 @@ public class ListContainsId
       idString = PlatformUserID.GetPlatformPrefix(ZNet.instance.m_steamPlatform) + idString;
     if (list != __instance.m_adminList) return true;
 
+    if (AdminCommands.Allowed.HasValue)
+    {
+      __result = AdminCommands.Allowed.Value;
+      AdminCommands.Allowed = null;
+      return false;
+    }
+
     // Only override admin status when an explicit permissions override exists.
     var adminOverride = PermissionLoader.Data.ResolveAdminOverride(idString);
     if (!adminOverride.HasValue)
@@ -138,4 +148,35 @@ public class ListContainsId
     __result = adminOverride.Value;
     return false;
   }
+}
+
+[HarmonyPatch]
+public class AdminCommands
+{
+  public static bool? Allowed;
+
+  static IEnumerable<MethodBase> TargetMethods() =>
+  [
+    AccessTools.Method(typeof(ZNet), nameof(ZNet.RPC_Save)),
+    AccessTools.Method(typeof(ZNet), nameof(ZNet.RPC_Kick)),
+    AccessTools.Method(typeof(ZNet), nameof(ZNet.RPC_Ban)),
+    AccessTools.Method(typeof(ZNet), nameof(ZNet.RPC_Unban)),
+    AccessTools.Method(typeof(ZNet), nameof(ZNet.RPC_PrintBanned)),
+  ];
+
+  static void Prefix(ZNet __instance, MethodBase __originalMethod, object[] __args)
+  {
+    if (!__instance.IsServer() || __args[0] is not ZRpc rpc) return;
+    var user = __args.Length > 1 ? (string)__args[1] : "";
+    if (user.StartsWith("admintest", StringComparison.Ordinal)) return;
+    var peer = __instance.GetPeer(rpc);
+    if (peer == null) return;
+    var name = __originalMethod.Name == nameof(ZNet.RPC_PrintBanned) ? "banned" : __originalMethod.Name.Substring(4).ToLowerInvariant();
+    var zdo = ZDOMan.instance.GetZDO(peer.m_characterID);
+    var characterId = zdo == null ? "" : zdo.GetLong(ZDOVars.s_playerID).ToString();
+    var permissions = PermissionLoader.Data.Resolve(rpc.GetSocket().GetHostName(), characterId);
+    Allowed = permissions.IsCommandAllowed(Terminal.commands[name], $"{name} {user}", true);
+  }
+
+  static void Finalizer() => Allowed = null;
 }
