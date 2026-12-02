@@ -16,6 +16,8 @@ public class PermissionLoader
   public static string FileName = "permissions.yaml";
   public static string FilePath = Path.Combine(Paths.ConfigPath, FileName);
   private static bool SkipReload = false;
+  private static bool Loaded = false;
+  public static bool CanSave = true;
 
   public static PermissionEntry? GetOrCreatePeerEntry(string hostname, string characterId, string playerName)
   {
@@ -30,6 +32,7 @@ public class PermissionLoader
   public static void Save()
   {
     if (Helper.IsClient()) return;
+    if (!CanSave) return;
 
     SkipReload = true;
     try
@@ -110,7 +113,14 @@ public class PermissionLoader
     if (Helper.IsClient()) return;
     if (SkipReload) return;
     string value = File.ReadAllText(FilePath);
-    var list = PermissionYaml.DeserializeEntries(value);
+    var list = PermissionYaml.DeserializeEntries(value, out CanSave);
+    if (list == null)
+    {
+      var active = Loaded ? "old permissions stay active" : "no permissions are active";
+      Log.Warning($"{FileName}: The file can't be read, {active}. The file is not saved until this is fixed.");
+      return;
+    }
+    Loaded = true;
     var loadedData = new PermissionData(list);
     var changedKeys = PermissionData.ChangedKeys(Data, loadedData);
     var updateAllPlayers = PermissionData.HasGroupChanges(changedKeys, Data, loadedData);

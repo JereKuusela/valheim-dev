@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -40,20 +41,51 @@ public static class PermissionYaml
     return Yaml.Serializer().Serialize(mapped);
   }
 
-  public static List<PermissionEntry> DeserializeEntries(string value)
+  public static List<PermissionEntry>? DeserializeEntries(string value, out bool valid)
   {
+    valid = true;
     try
     {
       var rows = Yaml.Deserializer().Deserialize<List<Dictionary<string, object>>>(value);
       if (rows == null) return [];
+      rows = rows.Select(row => new Dictionary<string, object>(row, StringComparer.OrdinalIgnoreCase)).ToList();
+      foreach (var row in rows)
+        valid &= IsValid(row);
       return rows.Select(ParseEntry).ToList();
     }
     catch (Exception ex)
     {
-      Log.Error($"permissions: {ex.Message}");
-      return [];
+      valid = false;
+      Log.Error($"{PermissionLoader.FileName}: {Yaml.ErrorMessage(ex)}");
+      return null;
     }
   }
+
+  private static bool IsValid(Dictionary<string, object> raw)
+  {
+    var valid = true;
+    foreach (var kvp in raw)
+    {
+      var hint = GetHint(kvp.Key.Trim().ToLowerInvariant(), kvp.Value);
+      if (hint == "")
+        continue;
+
+      string[] names = [ReadScalar(raw, "name"), ReadScalar(raw, "character"), ReadScalar(raw, "id")];
+      Log.Warning($"{PermissionLoader.FileName}: \"{kvp.Key}\" of \"{names.FirstOrDefault(name => name != "")}\" is not valid, use {hint}. The file is not saved until this is fixed.");
+      valid = false;
+    }
+    return valid;
+  }
+
+  private static string GetHint(string key, object? value) => key switch
+  {
+    "id" or "name" or "character" => IsScalar(value) ? "" : "a single value",
+    "admin" => value is null or "" || IsScalar(value) && NormalizeAdmin(value.ToString()) != "" ? "" : "\"yes\" or \"no\"",
+    "groups" => IsScalar(value) || value is IList list && list.Cast<object>().All(IsScalar) ? "" : "\"- name\"",
+    _ => value is null or "" || value is IDictionary map && map.Values.Cast<object>().All(IsScalar) ? "" : "\"name: yes\" without a dash",
+  };
+
+  private static bool IsScalar(object? value) => value is string or not IEnumerable;
 
   private static Dictionary<string, object> SerializeEntry(PermissionEntry entry)
   {

@@ -49,7 +49,7 @@ public class Yaml
     }
     catch (Exception ex1)
     {
-      Log.Error($"{fileName}: {ex1.Message}");
+      Log.Error($"{fileName}: {ErrorMessage(ex1)}");
       try
       {
         return DeserializerUnSafe().Deserialize<T>(raw);
@@ -58,6 +58,25 @@ public class Yaml
       {
         return new();
       }
+    }
+  }
+
+  public static string ErrorMessage(Exception ex) => ex is YamlException yaml ? $"Line {yaml.Start.Line}: {ex.Message}" : ex.Message;
+
+  public static bool CanSave<T>(string path)
+  {
+    if (!File.Exists(path)) return true;
+    try
+    {
+      Deserializer().Deserialize<T>(File.ReadAllText(path));
+      return true;
+    }
+    catch (Exception ex)
+    {
+      var message = $"{Path.GetFileName(path)}: Not saved until the file is fixed. {ErrorMessage(ex)}";
+      Log.Warning(message);
+      if (Console.instance) Console.instance.AddString(message);
+      return false;
     }
   }
 
