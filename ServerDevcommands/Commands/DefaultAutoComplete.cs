@@ -151,7 +151,6 @@ public static class DefaultAutoComplete
     AutoComplete.RegisterEmpty("printlocations");
     AutoComplete.RegisterEmpty("puke");
     AutoComplete.RegisterEmpty("removebirds");
-    AutoComplete.RegisterEmpty("removedrops");
     AutoComplete.RegisterEmpty("removefish");
     AutoComplete.Register("recall ", index =>
     {

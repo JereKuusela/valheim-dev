@@ -23,8 +23,6 @@ public static class Settings
   public static bool DebugModeFastTeleport => configDebugModeFastTeleport.Value;
   public static ConfigEntry<bool> configAutoDebugMode;
   public static bool AutoDebugMode => configAutoDebugMode.Value;
-  public static ConfigEntry<bool> configKillDestroySpawners;
-  public static bool KillDestroySpawners => configKillDestroySpawners.Value;
   public static ConfigEntry<bool> configAutoGodMode;
   public static bool AutoGodMode => configAutoGodMode.Value;
   public static ConfigEntry<bool> configDisableNoMap;
@@ -152,6 +150,8 @@ public static class Settings
   public static int UndoLimit => Parse.Int(configUndoLimit.Value, 50);
   public static HashSet<string> DisabledGlobalKeys => ParseList(configDisabledGlobalKeys.Value);
   public static bool IsGlobalKeyDisabled(string key) => DisabledGlobalKeys.Contains(key.ToLower());
+  public static ConfigEntry<string> configKillRemoveExclusions;
+  public static HashSet<string> KillRemoveExclusions => ParseList(configKillRemoveExclusions.Value);
 
 
 
@@ -188,7 +188,6 @@ public static class Settings
     configNoDrops = config.Bind(section, "No creature drops", false, "Disables drops from creatures (if you control the zone), intended to fix high star enemies crashing the game.");
     configNoClipView = config.Bind(section, "No clip view", false, "Removes collision check for the camera.");
     configAutoDebugMode = config.Bind(section, "Automatic debug mode", false, "Automatically enables debug mode when enabling devcommands.");
-    configKillDestroySpawners = config.Bind(section, "Kill destroys spawners", true, "Destroys spawners when using kill commands");
     configAutoFly = config.Bind(section, "Automatic fly mode", false, "Automatically enables fly mode when enabling devcommands.");
     configAutoEnv = config.Bind(section, "Automatic environment", "", "Automatically enables environment when enabling devcommands (for example clear).");
     configAutoTod = config.Bind(section, "Automatic time of day", "", "Automatically enables time of day when enabling devcommands (for example 0.33).");
@@ -230,6 +229,9 @@ public static class Settings
     configDisableEvents = config.Bind(section, "Disable random events", false, "Disables random events (server side setting).");
     configDisableUnlockMessages = config.Bind(section, "Disable unlock messages", false, "Disables messages about new pieces and items.");
     configDisableDebugModeKeys = config.Bind(section, "Disable debug mode keys", "", "Debug mode key bindings separated by , that won't work (killenemies, removedrops, fly, nocost).");
+    var killDestroysSpawners = config.Bind(section, "Kill destroys spawners", false, "");
+    config.Remove(killDestroysSpawners.Definition);
+    configKillRemoveExclusions = config.Bind(section, "Kill and remove exclusions", killDestroysSpawners.Value ? "" : "SpawnArea", "Creatures, spawners and item drops that killall, killenemies and removedrops skip. Prefab ids, components or biomes (comma separated).");
     configDisabledGlobalKeys = config.Bind(section, "Disabled global keys", "", "Global keys separated by , that won't be set (server side setting).");
     configDisabledGlobalKeys.SettingChanged += (s, e) => DisableGlobalKeys.RemoveDisabled();
     configUndoLimit = config.Bind(section, "Max undo steps", "50", "How many undo actions are stored.");
@@ -337,6 +339,7 @@ public static class Settings
     "alternative_biomes",
     "disable_global_key",
     "disable_debug_mode_keys",
+    "kill_remove_exclusions",
     "god_always_parry",
     "god_always_dodge",
     "fly_up_key",
@@ -499,6 +502,7 @@ public static class Settings
     if (key == "ghost_ignore_sleep") Toggle(context, configGhostIgnoreSleep, "Sleeping checked with ghost", value, true);
     if (key == "disable_global_key") ToggleFlag(context, configDisabledGlobalKeys, "Disabled global keys", value);
     if (key == "disable_debug_mode_keys") ToggleFlag(context, configDisableDebugModeKeys, "Disabled debug mode keys", value);
+    if (key == "kill_remove_exclusions") ToggleFlag(context, configKillRemoveExclusions, "Kill and remove exclusions", value);
     if (key == "god_always_parry") Toggle(context, configGodModeAlwaysParry, "Always parry with god mode", value);
     if (key == "god_always_dodge") Toggle(context, configGodModeAlwaysDodge, "Always dodge with god mode", value);
     if (key == "disable_start_shout") Toggle(context, configDisableStartShout, "Start shout", value, true);
@@ -508,7 +512,6 @@ public static class Settings
     if (key == "command_log_format") SetValue(context, configCommandLogFormat, key, value);
     if (key == "find_format") SetValue(context, configFindFormat, key, value);
     if (key == "minimap_format") SetValue(context, configMinimapFormat, key, value);
-    if (key == "kill_destroys_spawners") Toggle(context, configKillDestroySpawners, "Kill commands destroy spawners", value);
     if (key == "free_fly_camera_invert") Toggle(context, configFreeFlyInvertCamera, "Free fly camera invert", value);
     if (key == "server_chat") Toggle(context, configServerChat, "Server chat", value);
     if (key == "server_chat_name") SetValue(context, configServerChatName, "Server chat name", value);
