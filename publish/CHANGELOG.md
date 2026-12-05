@@ -11,6 +11,7 @@
   - Fixes a mistake in permissions.yaml, alias.yaml or binds.yaml erasing loaded data. Thanks Zeall!
   - Fixes Automatic god mode turning on too late to prevent instant death when joining a server. Thanks Zeall!
   - Fixes the mouse cursor jumping to the screen center while the console is open. Thanks Zeall!
+  - Fixes permission groups not being case insensitive. Thanks Zeall!
   - Fixes blueprint locations not showing in autocomplete. Thanks JPValheim!
   - Improves permission system to apply admin status to all admin checks (previously only affected this mod). Thanks Zeall!
   - Improves permission system to apply admin status changes immediately. Thanks Zeall!
