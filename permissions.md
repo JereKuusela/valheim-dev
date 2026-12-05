@@ -123,7 +123,7 @@ Operations:
 - `clear_feature <section> <feature> <character id or name>`
 - `clear_all <character id or name>`
 
-Note: The command works for offline players too, as long as they have an entry in the permission file.
+Note: The command works for group names (including `Everyone`) and offline players too, as long as they have an entry in the permission file.
 
 ## Advanced usage
 
