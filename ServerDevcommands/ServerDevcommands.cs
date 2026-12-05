@@ -131,6 +131,7 @@ public class InitializeTerminal
     new RPCCommand();
     new DmgCommand();
     new KillCommand();
+    new RemoveDropsCommand();
     new PermissionsCommand();
     new ShutdownCommand();
     DefaultAutoComplete.Register();

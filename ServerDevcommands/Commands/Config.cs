@@ -9,6 +9,7 @@ public class ConfigCommand
     {
       if (index == 0) return Settings.Options;
       if (index == 1 && args.Length > 0 && args[0] == "disable_debug_mode_keys") return Settings.DebugModeKeys;
+      if (index == 1 && args.Length > 0 && args[0] == "kill_remove_exclusions") return ParameterInfo.KillRemoveExclusions;
       return ParameterInfo.Create("Value");
     });
   }
