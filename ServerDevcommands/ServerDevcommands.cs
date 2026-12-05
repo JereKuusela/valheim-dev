@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using Common;
+using System.IO;
 using BepInEx;
 using BepInEx.Bootstrap;
 using HarmonyLib;
@@ -13,15 +14,17 @@ public class ServerDevcommands : BaseUnityPlugin
 {
   public const string GUID = "server_devcommands";
   public const string NAME = "Server Devcommands";
-  public const string VERSION = "1.118";
+  public const string VERSION = "1.119";
   public const string COMFY_GIZMO_GUID = "bruce.valheim.comfymods.gizmo";
   public const string RELOADED_GIZMO_GUID = "m3to.mods.GizmoReloaded";
+  static Harmony Harmony = null!;
   public void Awake()
   {
     Log.Init(Logger);
     Settings.Init(Config);
-    Harmony harmony = new(GUID);
-    harmony.PatchAll();
+    ServerIds.Init();
+    Harmony = new(GUID);
+    Harmony.PatchAll();
 
     try
     {
@@ -35,6 +38,7 @@ public class ServerDevcommands : BaseUnityPlugin
   }
   public void Start()
   {
+    ServerIds.Patch(Harmony);
     if (Chainloader.PluginInfos.TryGetValue(COMFY_GIZMO_GUID, out var info))
       ComfyGizmoPatcher.DoPatching(info.Instance.GetType().Assembly);
     if (Chainloader.PluginInfos.TryGetValue(RELOADED_GIZMO_GUID, out info))
@@ -49,11 +53,6 @@ public class ServerDevcommands : BaseUnityPlugin
     if (AliasManager.ToBeSaved) AliasManager.ToFile();
     if (BindManager.ToBeSaved) BindManager.ToFile();
 
-    if (!ZNet.instance)
-    {
-      ParameterInfo.SetServerLocationIds(null);
-      ParameterInfo.SetServerVegetationIds(null);
-    }
     CommandInputResolver.CheckActiveRequest();
   }
 

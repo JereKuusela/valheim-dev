@@ -25,7 +25,7 @@ public class ResetDungeonCommand
       if (proxy != null)
       {
         var locHash = proxy.GetInt(ZDOVars.s_location);
-        if (ZoneSystem.instance.m_locationsByHash.TryGetValue(locHash, out var zoneLoc))
+        if (ZoneSystem.instance.m_locationsByHash.TryGetValue(locHash, out var zoneLoc) && zoneLoc.m_prefab.IsValid)
         {
           zoneLoc.m_prefab.Load();
           var loc = zoneLoc.m_prefab.Asset.GetComponent<Location>();

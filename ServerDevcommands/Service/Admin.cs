@@ -68,7 +68,6 @@ public static class Admin
     PermissionManager.Instance.IsAdmin = true;
     DevcommandsCommand.Set(true);
     Console.instance.AddString("Authorized to use devcommands.");
-    ServerExecution.RequestIds();
   }
 
   private static void OnFail()

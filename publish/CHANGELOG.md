@@ -1,3 +1,6 @@
+- v1.119
+  - Fixes location and vegetation ID sync issues (shared code with UW and EWD). Thanks JPValheim!
+
 - v1.118
   - Adds new setting "Autocomplete equals" to select if autocomplete shows equal signs when value is needed. Thanks Zeall!!
   - Adds support for specifying which keys to setting "Disable debug mode keys". Thanks Zeall!

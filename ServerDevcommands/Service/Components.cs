@@ -90,7 +90,7 @@ public class ComponentInfo
   }
   private static readonly Dictionary<string, HashSet<string>> locationPrefabComponents = [];
   private static bool loadingLocations;
-  private static List<SoftReference<GameObject>> UnreadLocationPrefabs() => [.. ZoneSystem.instance.m_locations.Where(Helper.IsValid)
+  private static List<SoftReference<GameObject>> UnreadLocationPrefabs() => [.. ZoneSystem.instance.m_locations.Where(loc => Helper.IsValid(loc) && loc.m_prefab.IsValid)
     .Select(location => location.m_prefab)
     .Where(prefab => !locationPrefabComponents.ContainsKey(prefab.name))
     .GroupBy(prefab => prefab.name).Select(group => group.First())];

@@ -86,9 +86,6 @@ public class ServerExecution
   public static void Send(Terminal.ConsoleEventArgs args) => Send(args.Args);
 
   public static string RPC_Pins = "DEV_Pins";
-  public static string RPC_RequestIds = "EW_RequestIds";
-  public static string RPC_SyncLocationIds = "EW_SyncLocationIds";
-  public static string RPC_SyncVegetationIds = "EW_SyncVegetationIds";
 
   public static void RPC_Do_Pins(ZRpc? rpc, string data)
   {
@@ -106,48 +103,16 @@ public class ServerExecution
     }
   }
 
-  public static void RequestIds()
-  {
-    var server = ZNet.instance.GetServerRPC();
-    if (server == null)
-      return;
-    server.Invoke(RPC_RequestIds);
-  }
-
-  public static void RPC_DoRequestIds(ZRpc rpc)
-  {
-    var locationIds = string.Join("|", ParameterInfo.LocationIds);
-    var vegetationIds = string.Join("|", ParameterInfo.VegetationIds);
-    rpc.Invoke(RPC_SyncLocationIds, locationIds);
-    rpc.Invoke(RPC_SyncVegetationIds, vegetationIds);
-  }
-
-  public static void ReceiveLocationIds(ZRpc rpc, string locationIds)
-  {
-    ParameterInfo.SetServerLocationIds([.. locationIds.Split('|').Where(s => !string.IsNullOrEmpty(s))]);
-  }
-  public static void ReceiveVegetationIds(ZRpc rpc, string vegetationIds)
-  {
-    ParameterInfo.SetServerVegetationIds([.. vegetationIds.Split('|').Where(s => !string.IsNullOrEmpty(s))]);
-  }
-
   [HarmonyPatch(typeof(ZNet), nameof(ZNet.RPC_PeerInfo)), HarmonyPostfix]
   static void RegisterRPCs(ZNet __instance, ZRpc rpc)
   {
-    if (__instance.IsServer())
-    {
-      // Server needs to listen for id request.
-      rpc.Register(RPC_RequestIds, RPC_DoRequestIds);
-    }
-    else
+    if (!__instance.IsServer())
     {
       // Clients need to only listen for server messages.
       ZNetPeer peer = __instance.GetPeer(rpc);
       if (peer.m_server)
       {
         rpc.Register<string>(RPC_Pins, RPC_Do_Pins);
-        rpc.Register<string>(RPC_SyncLocationIds, ReceiveLocationIds);
-        rpc.Register<string>(RPC_SyncVegetationIds, ReceiveVegetationIds);
         rpc.Register<ZPackage>(PermissionLoader.RPC_Permissions, Admin.ReceivePermissions);
         Admin.AutomaticCheck();
       }

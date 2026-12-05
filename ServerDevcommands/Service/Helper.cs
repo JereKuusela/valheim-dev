@@ -8,7 +8,7 @@ namespace ServerDevcommands;
 ///<summary>Contains functions for parsing arguments, etc.</summary>
 public abstract class Helper
 {
-  public static bool IsValid(ZoneSystem.ZoneLocation loc) => loc != null && loc.m_prefab != null && (loc.m_prefab.IsValid || !string.IsNullOrEmpty(loc.m_prefab.m_name));
+  public static bool IsValid(ZoneSystem.ZoneLocation loc) => loc != null && !string.IsNullOrEmpty(loc.m_prefab.name);
   public static void AddMessage(Terminal context, string message, bool priority = false)
   {
     if (context == Console.instance || Settings.ChatOutput)

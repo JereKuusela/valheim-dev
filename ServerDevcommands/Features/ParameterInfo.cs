@@ -1,3 +1,4 @@
+using Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -96,53 +97,8 @@ public partial class ParameterInfo
   public static List<string> KillRemoveExclusions => killRemoveExclusions.Get();
   private static readonly TimedCache roomIds = new(() => DungeonDB.instance ? DungeonDB.instance.m_rooms.Select(room => room.m_prefab.name).ToList() : null);
   public static List<string> RoomIds => roomIds.Get();
-  public static List<string> LocationIds
-  {
-    get
-    {
-      if (ServerLocationIdsCache != null)
-        return ServerLocationIdsCache;
-      if (!ZoneSystem.instance) return [];
-      if (LocationDataCache != ZoneSystem.instance.m_locations)
-        LocationIdsCache = null;
-      if (LocationIdsCache == null)
-        LocationIdsCache = [.. ZoneSystem.instance.m_locations.Where(Helper.IsValid).Select(l => l.m_prefab.name).Distinct()];
-      LocationDataCache = ZoneSystem.instance.m_locations;
-      return LocationIdsCache;
-    }
-  }
-  // Needed to track changes by Expand World.
-  private static List<ZoneSystem.ZoneLocation>? LocationDataCache = null;
-  private static List<string>? LocationIdsCache = null;
-  private static List<string>? ServerLocationIdsCache = null;
-  public static void SetServerLocationIds(List<string>? data)
-  {
-    ServerLocationIdsCache = data;
-  }
-  public static List<string> VegetationIds
-  {
-    get
-    {
-      if (ServerVegetationIdsCache != null)
-        return ServerVegetationIdsCache;
-
-      if (!ZoneSystem.instance) return [];
-      if (VegetationDataCache != ZoneSystem.instance.m_vegetation)
-        VegetationIdsCache = null;
-      if (VegetationIdsCache == null)
-        VegetationIdsCache = [.. ZoneSystem.instance.m_vegetation.Where(veg => veg != null && veg.m_prefab != null).Select(l => l.m_name).Distinct()];
-      VegetationDataCache = ZoneSystem.instance.m_vegetation;
-      return VegetationIdsCache;
-    }
-  }
-  // Needed to track changes by Expand World.
-  private static List<ZoneSystem.ZoneVegetation>? VegetationDataCache = null;
-  private static List<string>? VegetationIdsCache = null;
-  private static List<string>? ServerVegetationIdsCache = null;
-  public static void SetServerVegetationIds(List<string>? data)
-  {
-    ServerVegetationIdsCache = data;
-  }
+  public static List<string> LocationIds => ServerIds.LocationIds();
+  public static List<string> VegetationIds => ServerIds.VegetationIds();
 
   public static List<string> Events
   {
