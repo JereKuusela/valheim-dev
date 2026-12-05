@@ -48,6 +48,7 @@ public static class PermissionYaml
     {
       var rows = Yaml.Deserializer().Deserialize<List<Dictionary<string, object>>>(value);
       if (rows == null) return [];
+      rows = rows.Select(row => new Dictionary<string, object>(row, StringComparer.OrdinalIgnoreCase)).ToList();
       foreach (var row in rows)
         valid &= IsValid(row);
       return rows.Select(ParseEntry).ToList();
@@ -65,18 +66,26 @@ public static class PermissionYaml
     var valid = true;
     foreach (var kvp in raw)
     {
-      var key = kvp.Key.Trim().ToLowerInvariant();
-      if (key != "commands" && ReservedKeys.Contains(key))
-        continue;
-      if (kvp.Value is null or "" or IDictionary)
+      var hint = GetHint(kvp.Key.Trim().ToLowerInvariant(), kvp.Value);
+      if (hint == "")
         continue;
 
       string[] names = [ReadScalar(raw, "name"), ReadScalar(raw, "character"), ReadScalar(raw, "id")];
-      Log.Warning($"{PermissionLoader.FileName}: \"{kvp.Key}\" of \"{names.FirstOrDefault(name => name != "")}\" is not valid, use \"name: yes\" without a dash. The file is not saved until this is fixed.");
+      Log.Warning($"{PermissionLoader.FileName}: \"{kvp.Key}\" of \"{names.FirstOrDefault(name => name != "")}\" is not valid, use {hint}. The file is not saved until this is fixed.");
       valid = false;
     }
     return valid;
   }
+
+  private static string GetHint(string key, object? value) => key switch
+  {
+    "id" or "name" or "character" => IsScalar(value) ? "" : "a single value",
+    "admin" => value is null or "" || IsScalar(value) && NormalizeAdmin(value.ToString()) != "" ? "" : "\"yes\" or \"no\"",
+    "groups" => IsScalar(value) || value is IList list && list.Cast<object>().All(IsScalar) ? "" : "\"- name\"",
+    _ => value is null or "" || value is IDictionary map && map.Values.Cast<object>().All(IsScalar) ? "" : "\"name: yes\" without a dash",
+  };
+
+  private static bool IsScalar(object? value) => value is string or not IEnumerable;
 
   private static Dictionary<string, object> SerializeEntry(PermissionEntry entry)
   {

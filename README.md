@@ -159,7 +159,9 @@ Three ways to edit the settings:
 - Hide shout pings (default: `false`, key: `hide_shout_pings`): Forces shout pings at the world center.
 - Ignores sleep check with ghost mode (default: `false`, key: `ghost_ignore_sleep`): If enabled, other players can sleep if you are in ghost mode.
 - Invisible to players with ghost mode (default: `false`, key: `ghost_invisibility`): Invisible to other players with ghost mode.
-- Kill destroys spawners (default: `true`, key: `kill_destroys_spawners`): Destroys spawners when using kill commands.
+- Kill and remove exclusions (default: `SpawnArea`, key: `kill_remove_exclusions`): Creatures, spawners and item drops that `killall`, `killenemies` and `removedrops` skip (comma separated).
+  - Prefab ids (`Boar`, `Trophy*`) and components (`Tameable`, `SpawnArea`) match the object itself.
+  - Biomes (`BlackForest`) match the object's current location, not where it naturally spawns.
 - Limit recipes to station with nocost mode (default: `true`, key: `limit_recipes_to_station`): When nocost mode is active, only show recipes craftable at your current crafting station.
 - Respect station level with nocost mode (default: `false`, key: `respect_station_level`): When limiting recipes to station, also require the station's upgrade level.
 - Map teleport bind key: Key bind for map teleport.
@@ -194,6 +196,7 @@ Recommended to keep all features on, unless there are errors or mod conflicts.
 - Auto exec boot (key: `auto_exec_boot`): Executes the given command when starting the game.
 - Auto exec dev off (key: `auto_exec_dev_off`): Executes the given command when disabling devcommands.
 - Auto exec dev on (key: `auto_exec_dev_off`): Executes the given command when enabling devcommands.
+- Autocomplete equals (default: `true`, key: `autocomplete_equals`): Shows named parameters with = in the autocomplete when they take a value.
 - Command aliases: Saved command aliases.
 - Command descriptions (default: `true`, key: `command_descriptions`): Shows command descriptions as autocomplete.
 - Disable cheat tracking (default: `true`, key: `disable_cheat_tracking`): Prevents commands from marking the character as having used cheats.
