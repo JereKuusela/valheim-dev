@@ -51,7 +51,7 @@ Server Devcommands supports these features inside its section:
 - `nodrops`
 - `showprivateplayers`
 
-Note: All section and features names are case-insensitive, so you can mix uppercase letters as you like.
+Note: All section, features and group names are case-insensitive, so you can mix uppercase letters as you like.
 
 Command section works for all console commands, regardless of the mod. So there is no specific list for that.
 
