@@ -33,11 +33,12 @@ public class ConsoleWheelScroll
 [HarmonyPatch(typeof(GameCamera), nameof(GameCamera.UpdateMouseCapture))]
 public class ConsoleCursor
 {
-  static void Postfix()
+  static bool Prefix()
   {
-    if (!Console.IsVisible()) return;
+    if (!Console.IsVisible()) return true;
     ZCursor.LockState = ZInput.IsMouseActive() ? CursorLockMode.None : CursorLockMode.Locked;
     ZCursor.Show();
+    return false;
   }
 }
 
