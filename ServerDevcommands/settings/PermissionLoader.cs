@@ -45,6 +45,25 @@ public class PermissionLoader
     }
   }
 
+  public static ZNetPeer? FindPeer(string hostname)
+  {
+    var id = PermissionData.ShortId(hostname);
+    return ZNet.instance.m_peers.FindLast(peer => PermissionData.ShortId(peer.m_socket.GetHostName()) == id);
+  }
+
+  public static string GetCharacterId(ZNetPeer peer)
+  {
+    var id = ZDOMan.instance.GetZDO(peer.m_characterID)?.GetLong(ZDOVars.s_playerID) ?? 0;
+    if (id != 0 && id != peer.m_playerID)
+    {
+      peer.m_playerID = id;
+      ZNet.instance.SendAdminList();
+    }
+    return peer.m_playerID.ToString();
+  }
+
+  public static bool? ResolveAdminOverride(ZNetPeer peer) => Data.ResolveAdminOverride(peer.m_socket.GetHostName(), GetCharacterId(peer));
+
   public static void SendPeerPermissions(string hostname, string characterId)
   {
     var zNet = ZNet.instance;
@@ -54,10 +73,11 @@ public class PermissionLoader
     var key = PermissionData.PeerKey(hostname, characterId);
     if (key == "")
       return;
-    var peer = zNet.GetPeerByHostName(hostname);
-    if (peer == null)
+    var peer = FindPeer(hostname);
+    if (peer == null || GetCharacterId(peer) != characterId)
       return;
     SendPermissions(peer.m_rpc, hostname, characterId);
+    zNet.SendAdminList();
   }
 
 
@@ -126,6 +146,8 @@ public class PermissionLoader
     var updateAllPlayers = PermissionData.HasGroupChanges(changedKeys, Data, loadedData);
     Data = loadedData;
     SendChangedPermissions(changedKeys, updateAllPlayers);
+    if (changedKeys.Count > 0)
+      ZNet.instance.SendAdminList();
     Log.Info($"Reloading {Data.Count} permission data.");
   }
   public static void SetupWatcher()
