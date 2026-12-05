@@ -149,6 +149,7 @@ public class ServerExecution
         rpc.Register<string>(RPC_SyncLocationIds, ReceiveLocationIds);
         rpc.Register<string>(RPC_SyncVegetationIds, ReceiveVegetationIds);
         rpc.Register<ZPackage>(PermissionLoader.RPC_Permissions, Admin.ReceivePermissions);
+        Admin.AutomaticCheck();
       }
     }
   }
