@@ -184,6 +184,7 @@ public class AdminCommands
 [HarmonyPatch]
 public class CharacterAdmin
 {
+  // Nothing in vanilla client seems to call this.
   [HarmonyPatch(typeof(ZNet), nameof(ZNet.SendPeerInfo)), HarmonyPrefix]
   static void SendCharacter(ZNet __instance, ZRpc rpc)
   {
@@ -191,6 +192,7 @@ public class CharacterAdmin
     rpc.Invoke("PlayerID", Game.instance.GetPlayerProfile().GetPlayerID());
   }
 
+  // Vanilla registers this too late, so handle it early here.
   [HarmonyPatch(typeof(ZNet), nameof(ZNet.OnNewConnection)), HarmonyPostfix]
   static void ReceiveCharacter(ZNet __instance, ZNetPeer peer)
   {
@@ -198,13 +200,14 @@ public class CharacterAdmin
     peer.m_rpc.Register<long>("PlayerID", __instance.RPC_PlayerID);
   }
 
+  // Without mod, fallback needed for updating the ID.
   [HarmonyPatch(typeof(ZNet), nameof(ZNet.SendPlayerList)), HarmonyPostfix]
   static void UpdateCharacters(ZNet __instance)
   {
     if (!__instance.IsServer() || !PermissionLoader.Data.HasAdminRules) return;
     foreach (var peer in __instance.m_peers)
     {
-      if (peer.IsReady())
+      if (peer.IsReady() && peer.m_playerID == 0)
         PermissionLoader.GetCharacterId(peer);
     }
   }

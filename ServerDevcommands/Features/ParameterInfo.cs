@@ -92,6 +92,8 @@ public partial class ParameterInfo
   }
   private static readonly TimedCache objectIds = new(() => ZNetScene.instance ? ZNetScene.instance.GetPrefabNames() : null);
   public static List<string> ObjectIds => objectIds.Get();
+  private static readonly TimedCache killRemoveExclusions = new(() => [.. ObjectIds, .. Enum.GetNames(typeof(Heightmap.Biome)), .. Components]);
+  public static List<string> KillRemoveExclusions => killRemoveExclusions.Get();
   private static readonly TimedCache roomIds = new(() => DungeonDB.instance ? DungeonDB.instance.m_rooms.Select(room => room.m_prefab.name).ToList() : null);
   public static List<string> RoomIds => roomIds.Get();
   public static List<string> LocationIds
@@ -218,9 +220,13 @@ public partial class ParameterInfo
   public static List<string> None = Error("Too many parameters!");
   public static List<string> Missing = Create("No autocomplete available.");
   public static List<string> InvalidNamed(string name) => Error($"Invalid named parameter {name}!");
-  public static List<string> Flag(string name) => Error($"{name} is a flag so it doesn't have any arguments!");
+  private const string FlagText = "is a flag so it doesn't have any arguments!";
+  public static List<string> Flag(string name) => Error($"{name} {FlagText}");
   public static List<string> Flag(string name, int subIndex) => subIndex == 0 ? [name] : Flag(name);
-  public static List<string> Flag(string name, string description) => Error($"{name} is a flag so it doesn't have any arguments! | {description}");
+  public static List<string> Flag(string name, string description) => Error($"{name} {FlagText} | {description}");
+  public static bool IsFlag(List<string>? options) => options != null && options.Count == 1 && options[0].Contains(FlagText);
+  public static bool IsOptional(string name, List<string>? options) => options != null && options.Count == 1
+    && new[] { "Use without =", "no value", "Without coordinates", "Without parameters", $"{name} or {name}=" }.Any(text => options[0].IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0);
   public static List<string> Flag(string name, string description, int subIndex) => subIndex == 0 ? [name] : Flag(name, description);
   public static List<string> XZY(string name, string description, int index)
   {

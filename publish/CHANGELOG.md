@@ -1,3 +1,14 @@
+- v1.118
+  - Adds new setting "Autocomplete equals" to select if autocomplete shows equal signs when value is needed. Thanks Zeall!!
+  - Adds support for specifying which keys to setting "Disable debug mode keys". Thanks Zeall!
+  - Adds new setting "Kill and remove exclusions" to replace "Kill destroys spawners" setting. Supports more detailed control over kill and remove commands. Thanks Zeall!
+  - Fixes broadcast and message autocomplete showing no options after typing <. Thanks Zeall!
+  - Fixes auto complete not fully working for commands that wrapped other commands.
+  - Fixes `server` not showing the result of multiple commands or `search_component location`. Thanks Zeall!
+  - Fixes character `yes` not overriding group `no` for commands in permissions. Thanks Zeall!
+  - Fixes many server side commands not working for non-admins even when allowed in permissions. Thanks Zeall!
+  - Fixes a mistake in permissions.yaml, alias.yaml or binds.yaml erasing loaded data. Thanks Zeall!
+
 - v1.117
   - Fixed for the new update.
 

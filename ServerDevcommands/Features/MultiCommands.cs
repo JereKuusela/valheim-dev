@@ -19,7 +19,15 @@ public class MultiCommands(Terminal terminal, string[] commands)
   {
     for (var i = 0; i < Groups.Count; i++)
     {
-      Groups[i].Run(dt);
+      RedirectOutput.Target = Groups[i].Target;
+      try
+      {
+        Groups[i].Run(dt);
+      }
+      finally
+      {
+        RedirectOutput.Target = null;
+      }
       if (Groups[i].IsDone())
       {
         Groups.RemoveAt(i);
@@ -31,6 +39,7 @@ public class MultiCommands(Terminal terminal, string[] commands)
 
   private readonly Queue<string> Commands = new(commands);
   private readonly Terminal Terminal = terminal;
+  private readonly ZRpc? Target = RedirectOutput.Target;
   private float WaitTimer = 0f;
 
   public bool IsDone() => Commands.Count() == 0;
