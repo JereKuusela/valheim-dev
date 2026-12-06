@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using BepInEx.Bootstrap;
+using Common;
 using Service;
 using SoftReferenceableAssets;
 using UnityEngine;
@@ -90,7 +91,7 @@ public class ComponentInfo
   }
   private static readonly Dictionary<string, HashSet<string>> locationPrefabComponents = [];
   private static bool loadingLocations;
-  private static List<SoftReference<GameObject>> UnreadLocationPrefabs() => [.. ZoneSystem.instance.m_locations.Where(loc => Helper.IsValid(loc) && loc.m_prefab.IsValid)
+  private static List<SoftReference<GameObject>> UnreadLocationPrefabs() => [.. ZoneSystem.instance.m_locations.Where(loc => ServerIds.IsValid(loc) && loc.m_prefab.IsValid)
     .Select(location => location.m_prefab)
     .Where(prefab => !locationPrefabComponents.ContainsKey(prefab.name))
     .GroupBy(prefab => prefab.name).Select(group => group.First())];
@@ -100,7 +101,7 @@ public class ComponentInfo
     loadingLocations = true;
     Console.instance.StartCoroutine(LoadLocations(context, component, done));
   }
-  private static string[] FilterLocations(string component) => [.. ZoneSystem.instance.m_locations.Where(Helper.IsValid)
+  private static string[] FilterLocations(string component) => [.. ZoneSystem.instance.m_locations.Where(ServerIds.IsValid)
     .Select(location => location.m_prefab.name)
     .Where(name => locationPrefabComponents.TryGetValue(name, out var components) && components.Contains(component))
     .Distinct()];

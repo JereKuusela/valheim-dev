@@ -1,3 +1,6 @@
+- v1.120
+  - Fixes location IDs working without Expand World Data mod (which removes invalid locations).
+
 - v1.119
   - Fixes location and vegetation ID sync issues (shared code with UW and EWD). Thanks JPValheim!
 

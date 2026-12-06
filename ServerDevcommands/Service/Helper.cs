@@ -1,3 +1,4 @@
+using Common;
 using Splatform;
 using System;
 using System.Globalization;
@@ -8,7 +9,7 @@ namespace ServerDevcommands;
 ///<summary>Contains functions for parsing arguments, etc.</summary>
 public abstract class Helper
 {
-  public static bool IsValid(ZoneSystem.ZoneLocation loc) => loc != null && !string.IsNullOrEmpty(loc.m_prefab.name);
+  public static bool IsValid(ZoneSystem.ZoneLocation loc) => ServerIds.IsValid(loc);
   public static void AddMessage(Terminal context, string message, bool priority = false)
   {
     if (context == Console.instance || Settings.ChatOutput)
