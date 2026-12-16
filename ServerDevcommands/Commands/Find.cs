@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using Common;
 using Service;
@@ -32,19 +31,19 @@ public class FindCommand
         locations = ZoneSystem.instance.GetLocationList().Where(l => ServerIds.IsValid(l.m_location) && l.m_location.m_prefab.name.ToLower().Contains(lower)).ToList();
         prefabs = Selector.GetAllPrefabs(["*" + args[1] + "*"]);
       }
-      var list = locations.Select(l => Tuple.Create(l.m_location.m_prefab.name, l.m_position)).ToList();
+      var list = locations.Select(l => Result(l.m_location.m_prefab.name, l.m_position, pos)).ToList();
       var zdos = ZDOMan.instance.m_objectsByID.Values.Where(zdo => zdo.IsValid() && prefabs.Contains(zdo.GetPrefab()));
-      list.AddRange(zdos.Select(zdo => Tuple.Create(ZNetScene.instance.GetPrefab(zdo.m_prefab).name, zdo.GetPosition())));
-      list.Sort((a, b) => Vector3.Distance(a.Item2, pos).CompareTo(Vector3.Distance(b.Item2, pos)));
+      list.AddRange(zdos.Select(zdo => Result(ZNetScene.instance.GetPrefab(zdo.m_prefab).name, zdo.GetPosition(), pos)));
+      list.Sort((a, b) => a.Distance.CompareTo(b.Distance));
       var count = list.Count;
       list = list.Take(Parse.Int(args.Args, 2, 10)).ToList();
-      var text = list.Select(p => Format(pos, p.Item2, p.Item1)).ToList();
+      var text = list.Select(p => Format(p.Position, p.Name, p.Distance)).ToList();
       args.Context.AddString($"Found {count} of {args[1]}. Showing {list.Count} closest:");
       args.Context.AddString(string.Join("\n", text));
       if (RedirectOutput.Target == null)
-        ServerExecution.RPC_Do_Pins(null, string.Join("|", list.Select(item => Helper.PrintVectorXZY(item.Item2))));
+        ServerExecution.RPC_Do_Pins(null, string.Join("|", list.Select(item => Helper.PrintVectorXZY(item.Position))));
       else
-        RedirectOutput.Target.Invoke(ServerExecution.RPC_Pins, string.Join("|", list.Select(item => Helper.PrintVectorXZY(item.Item2))));
+        RedirectOutput.Target.Invoke(ServerExecution.RPC_Pins, string.Join("|", list.Select(item => Helper.PrintVectorXZY(item.Position))));
     });
     AutoComplete.Register("find", index =>
     {
@@ -56,9 +55,11 @@ public class FindCommand
     });
   }
 
-  private static string Format(Vector3 pos, Vector3 p, string name)
+  private static (string Name, Vector3 Position, float Distance) Result(string name, Vector3 position, Vector3 origin)
+    => (name, position, Vector3.Distance(position, origin));
+
+  private static string Format(Vector3 p, string name, float distance)
   {
-    var distance = Vector3.Distance(pos, p);
     var format = Settings.FindFormat
       .Replace("{pos_x", "{0")
       .Replace("{pos_y", "{1")
