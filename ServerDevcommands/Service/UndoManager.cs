@@ -42,6 +42,14 @@ public class UndoManager
     Index = History.Count - 1;
   }
 
+  public static object? Peek() => Executing || Index < 0 ? null : History[Index];
+
+  public static void DiscardRedo()
+  {
+    if (!Executing && Index < History.Count - 1)
+      History.RemoveRange(Index + 1, History.Count - Index - 1);
+  }
+
   public static bool Undo(Terminal terminal)
   {
     if (Index < 0)
